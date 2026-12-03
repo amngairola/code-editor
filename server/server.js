@@ -4,15 +4,20 @@ import "dotenv/config";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import runRoutes from "./Route/runRoutes.js";
+import aiRoutes from "./Route/aiRoutes.js";
 
 const app = express();
 
-app.use(cors());
+app.use(cors({ exposedHeaders: ["Retry-After"] }));
 app.use(express.json());
 
 const server = createServer(app);
 // --- API ROUTE ---
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 app.use("/api", runRoutes);
+app.use("/api/ai", aiRoutes);
 
 const io = new Server(server, {
   cors: {

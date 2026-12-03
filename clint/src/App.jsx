@@ -2,25 +2,31 @@
 import React from "react";
 import { Routes, Route, BrowserRouter } from "react-router-dom";
 
-// Make sure path and component name match
-import EditorPage from "./pages/EditorPage"; // Make sure path and component name match
-import { ToastContainer } from "react-toastify"; // Import ToastContainer
-import "react-toastify/dist/ReactToastify.css"; // Import Toastify CSS
+import EditorPage from "./pages/EditorPage";
+import "react-toastify/dist/ReactToastify.css";
 import Home from "./pages/Home";
 import { SocketProvider } from "./context/SocketContext";
+import { AIProvider } from "./context/AIContext";
 import CustomToastContainer from "./components/CustomToastContainer";
+import { TooltipProvider } from "./components/ui/tooltip";
+import { ServerStatusBanner } from "./components/ServerStatusBanner";
 
 const App = () => {
   return (
-    <BrowserRouter>
-      <SocketProvider>
-        <Routes>
-          <Route path="/" element={<Home />} />{" "}
-          <Route path="/editor/:roomId" element={<EditorPage />} />{" "}
-        </Routes>
-        <CustomToastContainer />
-      </SocketProvider>
-    </BrowserRouter>
+    <TooltipProvider delayDuration={250}>
+      <AIProvider>
+        <BrowserRouter>
+          <SocketProvider>
+            <ServerStatusBanner />
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/editor/:roomId" element={<EditorPage />} />
+            </Routes>
+            <CustomToastContainer />
+          </SocketProvider>
+        </BrowserRouter>
+      </AIProvider>
+    </TooltipProvider>
   );
 };
 

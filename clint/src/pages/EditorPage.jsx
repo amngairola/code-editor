@@ -33,6 +33,8 @@ const CodeEditor = lazy(() => import("../components/CodeEditor"));
 import CodeEditorSkeleton from "../components/CodeEditorSkeleto";
 import { useDraggableSidebar } from "../useDraggableSidebar";
 import { AIPanel } from "../services/AIPanel";
+import { Sparkles } from "lucide-react";
+import { useAIActions, useAIPanelUI } from "../context/AIContext";
 
 // default code snippet for languages
 const defaultCodeSnippets = {
@@ -60,6 +62,8 @@ const EditorPage = () => {
   const isRemoteUpdate = useRef(false);
 
   const { width, onMouseDown } = useDraggableSidebar({ min: 150, max: 500 });
+  const { isOpen: isAIOpen } = useAIPanelUI();
+  const { togglePanel: toggleAIPanel } = useAIActions();
 
   // This  useEffect handles all socket event listeners
   useEffect(() => {
@@ -242,8 +246,8 @@ const EditorPage = () => {
   };
   const memoizedClients = useMemo(() => clients, [clients]);
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-200 flex flex-col font-sans antialiased selection:bg-indigo-500/30">
-      <div className="flex-grow flex overflow-hidden">
+    <div className="h-screen overflow-hidden bg-[#09090b] text-zinc-200 flex flex-col font-sans antialiased selection:bg-indigo-500/30">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Left Sidebar Layout Frame */}
         <Suspense fallback={<LeftSideBarSkeleton />}>
           <aside style={{ width, flexShrink: 0, overflow: "hidden" }}>
@@ -304,10 +308,10 @@ const EditorPage = () => {
               </div>
             </div>
 
-            <div className="flex gap-3 items-center w-full sm:w-auto">
+            <div className="flex gap-2.5 items-center w-full sm:w-auto shrink-0">
               <button
                 onClick={handleReset}
-                className="flex-1 sm:flex-initial px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-semibold text-sm rounded-xl border border-zinc-800 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                className="flex-1 sm:flex-initial whitespace-nowrap px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-semibold text-sm rounded-xl border border-zinc-800 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
                 title={`Reset ${language} code to default`}
               >
                 <VscDebugRestart className="text-base text-zinc-400 group-hover:text-zinc-200" />
@@ -317,7 +321,7 @@ const EditorPage = () => {
               <button
                 onClick={handleRun}
                 disabled={loading}
-                className={`flex-1 sm:flex-initial px-6 py-2.5 rounded-xl transition-all font-semibold text-sm active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 ${
+                className={`flex-1 sm:flex-initial whitespace-nowrap px-4 py-2 rounded-xl transition-all font-semibold text-sm active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 ${
                   loading
                     ? "bg-indigo-600/40 text-indigo-300/80 cursor-wait shadow-none border border-transparent"
                     : "bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/10"
@@ -335,6 +339,21 @@ const EditorPage = () => {
                     <span>Run Code</span>
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleAIPanel}
+                aria-pressed={isAIOpen}
+                className={`whitespace-nowrap px-3.5 py-2 rounded-xl border text-sm font-semibold transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 ${
+                  isAIOpen
+                    ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-300"
+                    : "bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-300"
+                }`}
+                title={isAIOpen ? "Hide AI Assistant" : "Open AI Assistant"}
+              >
+                <Sparkles size={15} className="text-indigo-400" />
+                <span>AI</span>
               </button>
             </div>
           </div>
@@ -358,22 +377,15 @@ const EditorPage = () => {
           <div className="mt-6">
             <OutputConsole output={output} onClear={handleClearOutput} />
           </div>
-
-          {/* //AI Pannel */}
-          <div className="flex   bg-zinc-950 overflow-hidden">
-            {/* Your Collaborative Monaco Editor Instance View Container */}
-            <div className="flex-1 transition-all duration-300">
-              {/* <MonacoEditor value={code} onChange={setCode} /> */}
-            </div>
-
-            {/* AI Assistant Flyout Layer */}
-            <AIPanel
-              codeRef={codeRef}
-              currentLanguage={language}
-              roomId={roomId}
-            />
-          </div>
         </div>
+
+        {/* AI Assistant Docked Panel */}
+        <AIPanel
+          codeRef={codeRef}
+          editorInstanceRef={editorInstanceRef}
+          currentLanguage={language}
+          roomId={roomId}
+        />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import model from "../config/gemini.js";
 import { generateAIResponse } from "../utils/geminiHelper.js";
 import { cleanAndParseJSON } from "./../utils/cleanGeminiResponse.js";
+import { validateCodingScope } from "../services/scopeValidator.js";
 
 export const runCode = async (req, res) => {
   const { language, code } = req.body;
@@ -62,8 +63,13 @@ const missingCode = (req, res) => {
  */
 export const findBugs = async (req, res) => {
   if (missingCode(req, res)) return;
+  const scope = validateCodingScope({
+    task: "bugs",
+    code: req.body.code,
+    prompt: req.body.prompt || "",
+  });
+  if (!scope.allowed) return res.status(200).json(scope);
   const { language = "unknown", code } = req.body;
-  console.log("finding bug in :", code);
 
   const prompt = `
 You are an expert ${language} code reviewer and static analyser.
@@ -118,9 +124,14 @@ ${code}
  */
 export const getHints = async (req, res) => {
   if (missingCode(req, res)) return;
+  const scope = validateCodingScope({
+    task: "chat",
+    code: req.body.code,
+    problem: req.body.problem || "",
+  });
+  if (!scope.allowed) return res.status(200).json(scope);
 
   const { language = "unknown", code, problem = "" } = req.body;
-  console.log("finding hint in :", code);
 
   const prompt = `
 You are a coding mentor helping a student solve a ${language} problem.
@@ -172,9 +183,14 @@ Schema:
  */
 export const optimizeCode = async (req, res) => {
   if (missingCode(req, res)) return;
+  const scope = validateCodingScope({
+    task: "optimize",
+    code: req.body.code,
+    prompt: req.body.prompt || "",
+  });
+  if (!scope.allowed) return res.status(200).json(scope);
 
   const { language = "unknown", code } = req.body;
-  console.log("optimizing bug in :", code);
   const prompt = `
 You are a senior ${language} engineer performing a code review focused on
 optimisation.
@@ -230,6 +246,12 @@ ${code}
  */
 export const explainCode = async (req, res) => {
   if (missingCode(req, res)) return;
+  const scope = validateCodingScope({
+    task: "explain",
+    code: req.body.code,
+    prompt: req.body.prompt || "",
+  });
+  if (!scope.allowed) return res.status(200).json(scope);
 
   const { language = "unknown", code } = req.body;
 
@@ -279,6 +301,12 @@ ${code}
  */
 export const analyzeComplexity = async (req, res) => {
   if (missingCode(req, res)) return;
+  const scope = validateCodingScope({
+    task: "complexity",
+    code: req.body.code,
+    prompt: req.body.prompt || "",
+  });
+  if (!scope.allowed) return res.status(200).json(scope);
 
   const { language = "unknown", code } = req.body;
 
